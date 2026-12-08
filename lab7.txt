@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  <title>Converter</title>
+  <style>
+    body { font-family: Arial; max-width: 600px; margin: 20px auto; }
+    h1 { background: #000; color: #fff; text-align: center; padding: 10px; }
+    .box { border: 1px solid #ddd; padding: 12px; margin-bottom: 16px; border-radius: 6px; }
+    textarea, input, button { width: 100%; margin: 6px 0; padding: 8px; box-sizing: border-box; }
+    button { background: #007bff; color: #fff; border: 0; cursor: pointer; }
+    pre { display: none; padding: 8px; white-space: pre-wrap; }
+    .ok { display: block; background: #dfd; border: 1px solid #4c4; }
+    .err { display: block; background: #fdd; border: 1px solid #c44; }
+  </style>
+</head>
+<body>
+  <h1>Simple Converter</h1>
+
+  <div class="box">
+    <h3>1. JSON to Object</h3>
+    <textarea id="jIn"></textarea>
+    <button onclick="toObj()">Convert</button>
+    <pre id="jOut"></pre>
+  </div>
+
+  <div class="box">
+    <h3>2. JSON to Date</h3>
+    <textarea id="dIn" placeholder='{"date":"2026-12-06"}'></textarea>
+    <button onclick="toDate()">To Date</button>
+    <pre id="dOut"></pre>
+  </div>
+
+  <div class="box">
+    <h3>3. JSON ↔ CSV</h3>
+    <textarea id="cIn" placeholder='[{"a":1,"b":2}]'></textarea>
+    <button onclick="j2c()">JSON to CSV</button>
+    <button onclick="c2j()">CSV to JSON</button>
+    <pre id="cOut"></pre>
+  </div>
+
+  <div class="box">
+    <h3>4. Hash String</h3>
+    <input id="hIn">
+    <button onclick="hash()">Hash</button>
+    <pre id="hOut"></pre>
+  </div>
+
+  <script>
+    const show = (id, msg, ok) => {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = ok ? "ok" : "err";
+    };
+
+    function toObj() {
+      try { show("jOut", JSON.stringify(JSON.parse(jIn.value), null, 2), true); }
+      catch { show("jOut", "Invalid JSON", false); }
+    }
+
+    function toDate() {
+      try {
+        const d = new Date(JSON.parse(dIn.value).date);
+        if (isNaN(d)) throw 0;
+        show("dOut", d.toString(), true);
+      } catch { show("dOut", "Invalid Date/JSON", false); }
+    }
+
+    function j2c() {
+      try {
+        const arr = JSON.parse(cIn.value);
+        const k = Object.keys(arr[0]);
+        show("cOut", [k.join(","), ...arr.map(r => k.map(x => r[x]).join(","))].join("\n"), true);
+      } catch { show("cOut", "Invalid JSON", false); }
+    }
+
+    function c2j() {
+      try {
+        const [hdr, ...rows] = cIn.value.trim().split("\n");
+        const k = hdr.split(",");
+        const out = rows.map(r => Object.fromEntries(r.split(",").map((v, i) => [k[i], v])));
+        show("cOut", JSON.stringify(out, null, 2), true);
+      } catch { show("cOut", "Invalid CSV", false); }
+    }
+
+    function hash() {
+      const v = hIn.value.trim();
+      if (!v) return show("hOut", "Empty input", false);
+      show("hOut", CryptoJS.SHA256(v).toString(), true);
+    }
+  </script>
+</body>
+</html>
